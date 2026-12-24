@@ -31,3 +31,26 @@ end
 end
 function love.load()build()end
 function love.update()build()end
+function love.draw()
+local W=love.graphics.getWidth()
+love.graphics.clear(c[t])
+love.graphics.setColor(1,1,1)
+love.graphics.setNewFont(36)
+love.graphics.printf(msg,0,50,W,"center")
+love.graphics.setNewFont(20)
+love.graphics.printf("VoidPlayer | "..v[i],0,105,W,"center")
+for _,x in ipairs(btns)do
+if x.p then love.graphics.setColor(.2,.8,.35)else love.graphics.setColor(bc[t])end
+love.graphics.rectangle("fill",W/2-150,x.y,300,60,12,12)
+love.graphics.setColor(1,1,1)
+love.graphics.setNewFont(24)
+love.graphics.printf(x.s,W/2-150,x.y+16,300,"center")
+end
+end
+function love.touchpressed(_,x,y)
+local W=love.graphics.getWidth()
+for _,z in ipairs(btns)do
+if x>W/2-150 and x<W/2+150 and y>z.y and y<z.y+60 then z.f()end
+end
+end
+function love.mousepressed(x,y)love.touchpressed(0,x,y)end

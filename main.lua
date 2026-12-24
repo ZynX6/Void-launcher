@@ -1,39 +1,42 @@
-local v={"26.4.1","26.3","26.2","1.21.11","1.20.1","1.16.5","1.8.9"}
-local i=2
-local t=1
-local msg="Void Launcher"
-local c={{.05,.02,.1},{0,0,0},{.02,.05,.15},{.12,.02,.03}}
-local b={{.45,.2,.9},{.3,.3,.35},{.1,.4,.95},{.85,.15,.25}}
-local btns={}
-local function add(s,y,f,p)
-btns[#btns+1]={s=s,y=y,f=f,p=p}
+local W,H=0,0
+local screen="menu"
+local versions={"26.3","26.2","26.1","1.21.11","1.21.8","1.20.1"}
+local vi=1
+local theme=1
+local ram=2
+local progress=0
+local name="VoidPlayer"
+local themes={{0.02,0.05,0.15},{0.1,0.02,0.18},{0.02,0.12,0.08},{0.15,0.05,0.02}}
+function love.load()
+love.keyboard.setTextInput(false)
 end
-local function build()
-btns={}
-local h=love.graphics.getHeight()*.4
-add("PLAY",h,function()msg="Starting "..v[i]end,1)
-add("Version: "..v[i],h+80,function()i=i%#v+1 end)
-add("Theme "..t,h+160,function()t=t%4+1 end)
+function btn(x,y,w,h,text,col)
+love.graphics.setColor(col)
+love.graphics.rectangle("fill",x,y,w,h,18,18)
+love.graphics.setColor(1,1,1)
+love.graphics.printf(text,x,y+h/2-10,w,"center")
 end
-function love.load()build()end
-function love.update()build()end
 function love.draw()
-local W=love.graphics.getWidth()
-love.graphics.clear(c[t])
+W,H=love.graphics.getDimensions()
+local bg=themes[theme]
+love.graphics.clear(bg[1],bg[2],bg[3])
 love.graphics.setColor(1,1,1)
-love.graphics.printf(msg,0,60,W,"center",0,3,3)
-love.graphics.printf("VoidPlayer | "..v[i],0,130,W,"center",0,1.5,1.5)
-for _,x in ipairs(btns)do
-if x.p then love.graphics.setColor(.2,.8,.35)else love.graphics.setColor(b[t])end
-love.graphics.rectangle("fill",W/2-150,x.y,300,60,12,12)
+love.graphics.printf("VOID LAUNCHER",0,H*0.08,W,"center")
+love.graphics.printf(name.." | "..versions[vi],0,H*0.15,W,"center")
+local bw=W*0.8
+local bx=W*0.1
+if screen=="menu" then
+btn(bx,H*0.32,bw,70,"PLAY",{0.15,0.75,0.3})
+btn(bx,H*0.32+90,bw,70,"Version: "..versions[vi],{0.1,0.4,0.95})
+btn(bx,H*0.32+180,bw,70,"RAM: "..ram.." GB",{0.1,0.4,0.95})
+btn(bx,H*0.32+270,bw,70,"Theme "..theme,{0.1,0.4,0.95})
+elseif screen=="launch" then
+love.graphics.printf("Launching Minecraft "..versions[vi].." ...",0,H*0.4,W,"center")
+love.graphics.setColor(0.3,0.3,0.3)
+love.graphics.rectangle("fill",bx,H*0.5,bw,25,10,10)
+love.graphics.setColor(0.15,0.75,0.3)
+love.graphics.rectangle("fill",bx,H*0.5,bw*progress,25,10,10)
 love.graphics.setColor(1,1,1)
-love.graphics.printf(x.s,W/2-150,x.y+18,300,"center",0,1.6,1.6)
-end
-end
-function love.touchpressed(_,x,y)
-local W=love.graphics.getWidth()
-for _,z in ipairs(btns)do
-if x>W/2-150 and x<W/2+150 and y>z.y and y<z.y+60 then z.f()end
-end
-end
-function love.mousepressed(x,y)love.touchpressed(0,x,y)end
+love.graphics.printf(math.floor(progress*100).."%",0,H*0.5+40,W,"center")
+if progress>=1 then
+love.graphics

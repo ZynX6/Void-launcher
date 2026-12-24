@@ -76,4 +76,15 @@ love.graphics.clear(th.bg)
 love.graphics.setColor(1,1,1)
 love.graphics.printf(msg,0,60,W,"center",0,3,3)
 love.graphics.printf("VoidPlayer | "..versions[vi],0,130,W,"center",0,1.5,1.5)
-for 
+for if b.play then love.graphics.setColor(0.2,0.8,0.35) else love.graphics.setColor(th.btn) end
+love.graphics.rectangle("fill",b.x,b.y,b.w,b.h,12,12)
+love.graphics.setColor(1,1,1)
+love.graphics.printf(b.text,b.x,b.y+18,b.w,"center",0,1.6,1.6)
+end
+end
+function love.touchpressed(id,x,y)
+for _,b in ipairs(buttons) do
+if x>b.x and x<b.x+b.w and y>b.y and y<b.y+b.h then b.action() end
+end
+end
+function love.mousepressed(x,y) love.touchpressed(0,x,y) end

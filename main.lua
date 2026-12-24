@@ -1,50 +1,43 @@
--- Void Launcher v1.0
-local screen = "home"
-local message = "Void Launcher"
-local toast = ""
-local toastTime = 0
-local editingName = false
-local scroll = 0
-
-local versions = {
-  "26.4.1","26.4","26.3","26.2","26.1",
-  "1.21.11","1.21.10","1.21.8","1.21.4","1.21.1",
-  "1.20.6","1.20.4","1.20.1","1.19.4","1.18.2",
-  "1.16.5","1.12.2","1.8.9",
+local screen="home"
+local versions={"26.4.1","26.3","26.2","1.21.11","1.21.4","1.20.1","1.19.4","1.16.5","1.12.2","1.8.9"}
+local vi=2
+local theme=1
+local ram=2048
+local msg="Void Launcher"
+local themes={
+{bg={0.05,0.02,0.1},btn={0.45,0.2,0.9}},
+{bg={0.02,0.02,0.02},btn={0.3,0.3,0.35}},
+{bg={0.02,0.05,0.15},btn={0.1,0.4,0.95}},
+{bg={0.12,0.02,0.03},btn={0.85,0.15,0.25}},
 }
-
-local data = {
-  version = "26.3",
-  username = "VoidPlayer",
-  ram = 2048,
-  theme = 1,
-  renderer = "OpenGL ES 3",
-  fullscreen = true,
-}
-
-local themes = {
-  {name="Void Purple", bg={0.05,0.02,0.10}, btn={0.45,0.20,0.90}, play={0.20,0.80,0.35}},
-  {name="Void Black",  bg={0.02,0.02,0.02}, btn={0.28,0.28,0.32}, play={0.20,0.80,0.35}},
-  {name="Void Blue",   bg={0.02,0.05,0.15}, btn={0.10,0.40,0.95}, play={0.20,0.80,0.35}},
-  {name="Void Red",    bg={0.12,0.02,0.03}, btn={0.85,0.15,0.25}, play={0.20,0.80,0.35}},
-  {name="Void Green",  bg={0.02,0.10,0.05}, btn={0.15,0.65,0.35}, play={0.45,0.20,0.90}},
-}
-
-local renderers = {"OpenGL ES 3", "OpenGL ES 2", "Vulkan", "Zink"}
-local buttons = {}
-
-local function saveData()
-  local text = table.concat({
-    data.version, data.username, tostring(data.ram),
-    tostring(data.theme), data.renderer, tostring(data.fullscreen)
-  }, "\n")
-  love.filesystem.write("void_save.txt", text)
+local buttons={}
+local function add(text,y,action,play)
+table.insert(buttons,{text=text,x=love.graphics.getWidth()/2-150,y=y,w=300,h=60,action=action,play=play})
 end
-
-local function loadData()
-  if not love.filesystem.getInfo("void_save.txt") then return end
-  local lines = {}
-  for line in love.filesystem.lines("void_save.txt") do
-    table.insert(lines, line)
-  end
-  data.versio
+local function build()
+buttons={}
+local H=love.graphics.getHeight()
+if screen=="home" then
+add("PLAY",H*0.4,function() msg="Starting "..versions[vi] end,true)
+add("Version: "..versions[vi],H*0.4+80,function() screen="versions" end)
+add("Settings",H*0.4+160,function() screen="settings" end)
+elseif screen=="versions" then
+for i,v in ipairs(versions) do
+add(v,140+i*65,function() vi=i screen="home" msg="Void Launcher" end)
+end
+else
+add("Theme "..theme,240,function() theme=theme%#themes+1 end)
+add("RAM: "..ram.." MB",320,function() ram=ram>=4096 and 1024 or ram+512 end)
+add("Back",400,function() screen="home" end)
+end
+end
+function love.load() build() end
+function love.update() build() end
+function love.draw()
+local th=themes[theme]
+local W=love.graphics.getWidth()
+love.graphics.clear(th.bg)
+love.graphics.setColor(1,1,1)
+love.graphics.printf(msg,0,60,W,"center",0,3,3)
+love.graphics.printf("VoidPlayer | "..versions[vi],0,130,W,"center",0,1.5,1.5)
+for 

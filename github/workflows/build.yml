@@ -1,0 +1,17 @@
+name: Build Void Launcher
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package .love file
+        run: zip -r VoidLauncher.love main.lua conf.lua
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoidLauncher
+          path: VoidLauncher.love
